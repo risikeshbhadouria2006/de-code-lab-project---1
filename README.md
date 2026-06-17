@@ -108,10 +108,10 @@ college_survival_assistant/
 
 First Year Engineering Student
 Python Programming / Mini Project
-Academic Year: 2024-25
+Academic Year: 2026–27 
 
 ---
 
 ## 📄 License
 
-This project is created for educational purposes as a college mini project.
+This project is created for educational purposes as a  mini project.
