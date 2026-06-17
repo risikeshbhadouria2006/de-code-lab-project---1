@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Survival Assistant Pro 🎓</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #0f1628;
+    --bg-sidebar: #080c18;
+    --bg-card: #131929;
+    --bg-input: #1a2035;
+    --border: rgba(99, 143, 255, 0.12);
+    --border-hover: rgba(99, 143, 255, 0.3);
+    --accent-blue: #4f8eff;
+    --accent-cyan: #00d4ff;
+    --accent-violet: #7c5cfc;
+    --accent-green: #00d97e;
+    --accent-orange: #ff7b42;
+    --text-primary: #e8edf8;
+    --text-secondary: #8899bb;
+    --text-muted: #4a5a7a;
+    --user-bubble: linear-gradient(135deg, #4f8eff 0%, #7c5cfc 100%);
+    --bot-bubble: #131929;
+    --glow-blue: 0 0 40px rgba(79, 142, 255, 0.15);
+    --sidebar-w: 280px;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Animated background gradient */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(79,142,255,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(124,92,252,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(0,212,255,0.03) 0%, transparent 60%);
+    animation: bgPulse 8s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes bgPulse {
+    0% { transform: scale(1) rotate(0deg); }
+    100% { transform: scale(1.1) rotate(2deg); }
+  }
+
+  /* ── SIDEBAR ─────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  .sidebar-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .logo-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #4f8eff, #7c5cfc);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 4px 16px rgba(79,142,255,0.3);
+  }
+
+  .logo-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .new-chat-btn {
+    width: 100%;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, rgba(79,142,255,0.15), rgba(124,92,252,0.15));
+    border: 1px solid rgba(79,142,255,0.25);
+    border-radius: var(--radius-sm);
+    color: var(--accent-blue);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+
+  .new-chat-btn:hover {
+    background: linear-gradient(135deg, rgba(79,142,255,0.25), rgba(124,92,252,0.25));
+    border-color: rgba(79,142,255,0.5);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(79,142,255,0.2);
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 12px;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 8px 6px;
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid transparent;
+  }
+
+  .nav-item:hover {
+    background: rgba(79,142,255,0.08);
+    border-color: rgba(79,142,255,0.15);
+    color: var(--text-primary);
+    transform: translateX(2px);
+  }
+
+  .nav-item.active {
+    background: rgba(79,142,255,0.12);
+    border-color: rgba(79,142,255,0.25);
+    color: var(--accent-blue);
+  }
+
+  .nav-emoji { font-size: 15px; flex-shrink: 0; }
+
+  .sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .student-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  .student-avatar {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, #4f8eff, #00d4ff);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .student-info { flex: 1; min-width: 0; }
+  .student-name { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+  .student-role { font-size: 10px; color: var(--text-muted); }
+
+  /* ── MAIN AREA ────────────────────────────── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 5;
+    min-width: 0;
+  }
+
+  /* ── TOP BAR ─────────────────────────────── */
+  .topbar {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10, 14, 26, 0.8);
+    backdrop-filter: blur(12px);
+    flex-shrink: 0;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .topbar-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .topbar-subtitle { font-size: 11px; color: var(--text-muted); }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    background: var(--accent-green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(0,217,126,0.5);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.2); }
+  }
+
+  .topbar-chips { display: flex; gap: 8px; }
+
+  .chip {
+    padding: 5px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chip:hover {
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+    background: rgba(79,142,255,0.08);
+  }
+
+  /* ── CHAT AREA ────────────────────────────── */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px;
+    scroll-behavior: smooth;
+  }
+
+  .chat-area::-webkit-scrollbar { width: 4px; }
+  .chat-area::-webkit-scrollbar-track { background: transparent; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── WELCOME SCREEN ──────────────────────── */
+  .welcome {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+
+  .welcome-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: linear-gradient(135deg, rgba(79,142,255,0.12), rgba(124,92,252,0.12));
+    border: 1px solid rgba(79,142,255,0.2);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    margin-bottom: 24px;
+    letter-spacing: 0.3px;
+  }
+
+  .welcome-title {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #e8edf8 0%, #a0b4e0 50%, #7c5cfc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .welcome-sub {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .feature-chip {
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+
+  .feature-chip:hover {
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+    background: rgba(79,142,255,0.05);
+    transform: translateY(-2px);
+  }
+
+  .suggested-section {
+    text-align: left;
+    margin-bottom: 12px;
+  }
+
+  .suggested-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .suggested-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .suggested-card {
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .suggested-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .suggested-card:hover {
+    border-color: rgba(79,142,255,0.35);
+    background: rgba(79,142,255,0.06);
+    transform: translateY(-2px);
+    box-shadow: var(--glow-blue);
+  }
+
+  .suggested-card:hover::before { opacity: 1; }
+
+  .sc-icon { font-size: 20px; margin-bottom: 6px; }
+
+  .sc-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+
+  .sc-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* ── MESSAGES ────────────────────────────── */
+  .messages-wrapper { max-width: 760px; margin: 0 auto; }
+
+  .message-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    animation: msgIn 0.35s ease-out;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message-row.user { flex-direction: row-reverse; }
+
+  .msg-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .msg-avatar.bot-av {
+    background: linear-gradient(135deg, #4f8eff 0%, #7c5cfc 100%);
+    box-shadow: 0 2px 12px rgba(79,142,255,0.3);
+  }
+
+  .msg-avatar.user-av {
+    background: linear-gradient(135deg, #1a2035, #2a3555);
+    border: 1px solid var(--border);
+  }
+
+  .msg-bubble {
+    max-width: 75%;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    line-height: 1.65;
+    position: relative;
+  }
+
+  .msg-bubble.bot {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  .msg-bubble.user {
+    background: var(--user-bubble);
+    border-top-right-radius: 4px;
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .msg-bubble pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 8px 0;
+    overflow-x: auto;
+    border: 1px solid rgba(79,142,255,0.12);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .msg-time {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 5px;
+    padding: 0 4px;
+    text-align: right;
+  }
+
+  .message-row.user .msg-time { text-align: right; }
+
+  /* ── TYPING INDICATOR ────────────────────── */
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    border-top-left-radius: 4px;
+    width: fit-content;
+  }
+
+  .typing-dot {
+    width: 7px; height: 7px;
+    background: var(--accent-blue);
+    border-radius: 50%;
+    animation: typingBounce 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* ── INPUT AREA ──────────────────────────── */
+  .input-area {
+    padding: 16px 28px 20px;
+    background: rgba(10, 14, 26, 0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .input-wrapper { max-width: 760px; margin: 0 auto; }
+
+  .input-box {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    transition: all 0.2s;
+  }
+
+  .input-box:focus-within {
+    border-color: rgba(79,142,255,0.4);
+    box-shadow: 0 0 0 3px rgba(79,142,255,0.08), var(--glow-blue);
+  }
+
+  #userInput {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    resize: none;
+    max-height: 120px;
+    line-height: 1.5;
+    padding: 2px 0;
+  }
+
+  #userInput::placeholder { color: var(--text-muted); }
+
+  .send-btn {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #4f8eff, #7c5cfc);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    box-shadow: 0 2px 12px rgba(79,142,255,0.3);
+  }
+
+  .send-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 18px rgba(79,142,255,0.4);
+  }
+
+  .send-btn:active { transform: scale(0.97); }
+
+  .send-btn svg { width: 16px; height: 16px; }
+
+  .input-hint {
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  .input-hint kbd {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 9px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* scrollbar for sidebar */
+  .sidebar-nav::-webkit-scrollbar { width: 3px; }
+  .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    .suggested-grid { grid-template-columns: 1fr; }
+    .topbar-chips { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <div>
+        <div class="logo-text">Survival Assistant</div>
+        <div class="logo-sub">COLLEGE PRO</div>
+      </div>
+    </div>
+    <button class="new-chat-btn" onclick="resetChat()">
+      <span>✦</span> New Chat
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Categories</div>
+    <div class="nav-item active" onclick="sendQuick('study tips')">
+      <span class="nav-emoji">📚</span> Study Tips
+    </div>
+    <div class="nav-item" onclick="sendQuick('coding roadmap')">
+      <span class="nav-emoji">💻</span> Coding Roadmap
+    </div>
+    <div class="nav-item" onclick="sendQuick('placement roadmap')">
+      <span class="nav-emoji">🚀</span> Placement Guide
+    </div>
+    <div class="nav-item" onclick="sendQuick('internship roadmap')">
+      <span class="nav-emoji">🎯</span> Internship Help
+    </div>
+    <div class="nav-item" onclick="sendQuick('ai roadmap')">
+      <span class="nav-emoji">🤖</span> AI Career
+    </div>
+    <div class="nav-item" onclick="sendQuick('dsa roadmap')">
+      <span class="nav-emoji">🔷</span> DSA Roadmap
+    </div>
+    <div class="nav-item" onclick="sendQuick('productivity tips')">
+      <span class="nav-emoji">⚡</span> Productivity
+    </div>
+    <div class="nav-item" onclick="sendQuick('motivation')">
+      <span class="nav-emoji">😌</span> Motivation
+    </div>
+
+    <div class="nav-section-label">Quick Info</div>
+    <div class="nav-item" onclick="sendQuick('resume tips')">
+      <span class="nav-emoji">📄</span> Resume Tips
+    </div>
+    <div class="nav-item" onclick="sendQuick('github tips')">
+      <span class="nav-emoji">🐙</span> GitHub Guide
+    </div>
+    <div class="nav-item" onclick="sendQuick('project ideas')">
+      <span class="nav-emoji">🏗️</span> Project Ideas
+    </div>
+    <div class="nav-item" onclick="sendQuick('stress management')">
+      <span class="nav-emoji">🧘</span> Stress Relief
+    </div>
+    <div class="nav-item" onclick="sendQuick('help')">
+      <span class="nav-emoji">ℹ️</span> Help / Commands
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="student-card">
+      <div class="student-avatar">👨‍💻</div>
+      <div class="student-info">
+        <div class="student-name">Engineering Student</div>
+        <div class="student-role">First Year • CSE/IT</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="status-dot"></div>
+      <div>
+        <div class="topbar-title">College Survival Assistant Pro</div>
+        <div class="topbar-subtitle">Rule-Based AI • Python Project</div>
+      </div>
+    </div>
+    <div class="topbar-chips">
+      <div class="chip" onclick="sendQuick('how to improve cgpa')">📈 CGPA</div>
+      <div class="chip" onclick="sendQuick('dsa roadmap')">💡 DSA</div>
+      <div class="chip" onclick="sendQuick('placement roadmap')">🚀 Placements</div>
+      <div class="chip" onclick="sendQuick('help')">📋 All Commands</div>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea">
+    <!-- Welcome Screen -->
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-badge">🎓 Engineering Student Assistant • Rule-Based AI</div>
+      <h1 class="welcome-title">College Survival<br>Assistant Pro</h1>
+      <p class="welcome-sub">Your smart companion for academics, coding, placements, internships, AI careers and everything in between.</p>
+
+      <div class="feature-grid">
+        <div class="feature-chip">📚 Academics</div>
+        <div class="feature-chip">💻 Coding</div>
+        <div class="feature-chip">🚀 Placements</div>
+        <div class="feature-chip">🎯 Internships</div>
+        <div class="feature-chip">🤖 AI Careers</div>
+        <div class="feature-chip">⚡ Productivity</div>
+      </div>
+
+      <div class="suggested-section">
+        <div class="suggested-label">Suggested Questions</div>
+        <div class="suggested-grid">
+          <div class="suggested-card" onclick="sendQuick('how to improve cgpa')">
+            <div class="sc-icon">📈</div>
+            <div class="sc-title">How to Improve CGPA?</div>
+            <div class="sc-desc">CGPA strategies, study systems & semester planning</div>
+          </div>
+          <div class="suggested-card" onclick="sendQuick('dsa roadmap')">
+            <div class="sc-icon">🔷</div>
+            <div class="sc-title">DSA Roadmap</div>
+            <div class="sc-desc">Complete 6-month data structures & algorithms path</div>
+          </div>
+          <div class="suggested-card" onclick="sendQuick('placement roadmap')">
+            <div class="sc-icon">🚀</div>
+            <div class="sc-title">Placement Roadmap</div>
+            <div class="sc-desc">Year-wise plan to crack top company placements</div>
+          </div>
+          <div class="suggested-card" onclick="sendQuick('ai roadmap')">
+            <div class="sc-icon">🤖</div>
+            <div class="sc-title">AI Career Guidance</div>
+            <div class="sc-desc">From Python basics to AI engineer — full roadmap</div>
+          </div>
+          <div class="suggested-card" onclick="sendQuick('internship roadmap')">
+            <div class="sc-icon">🎯</div>
+            <div class="sc-title">Get Your First Internship</div>
+            <div class="sc-desc">Resume, LinkedIn, apply strategy & interview prep</div>
+          </div>
+          <div class="suggested-card" onclick="sendQuick('python roadmap')">
+            <div class="sc-icon">🐍</div>
+            <div class="sc-title">Python Learning Path</div>
+            <div class="sc-desc">Beginner to advanced — complete Python roadmap</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages will be injected here -->
+    <div class="messages-wrapper" id="messagesWrapper" style="display:none;"></div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-wrapper">
+      <div class="input-box">
+        <textarea id="userInput" rows="1" placeholder="Ask me anything about your college journey..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line · Type <kbd>help</kbd> for all commands</div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// COLLEGE SURVIVAL ASSISTANT PRO — JavaScript Rule Engine
+// ══════════════════════════════════════════════════════════
+
+const QUOTES = [
+  "🌟 'The expert in anything was once a beginner.' — Helen Hayes",
+  "🔥 'Success is not final, failure is not fatal: it is the courage to continue.' — Churchill",
+  "💡 'The only way to do great work is to love what you do.' — Steve Jobs",
+  "🚀 'Don't watch the clock; do what it does. Keep going.' — Sam Levenson",
+  "⚡ 'It always seems impossible until it's done.' — Nelson Mandela",
+  "🎯 'A person who never made a mistake never tried anything new.' — Einstein",
+  "💪 'Believe you can and you're halfway there.' — Theodore Roosevelt",
+  "📚 'The more that you read, the more things you will know.' — Dr. Seuss",
+  "🏆 'Success usually comes to those too busy to be looking for it.' — Thoreau",
+  "🌱 'The secret of getting ahead is getting started.' — Mark Twain",
+];
+
+const TIPS = [
+  "📌 Tip: Use Pomodoro — 25 min focused work + 5 min break.",
+  "📌 Tip: Write your top 3 tasks every morning before social media.",
+  "📌 Tip: Review notes within 24 hours — retain 70% more.",
+  "📌 Tip: Code 1 hour daily — consistency beats intensity.",
+  "📌 Tip: Sleep 7-8 hours. A tired brain learns 40% slower.",
+  "📌 Tip: Turn off all notifications during study sessions.",
+  "📌 Tip: Drink water every 30 minutes while studying.",
+  "📌 Tip: Use GitHub daily — employers check your green graph.",
+  "📌 Tip: Learn in public — blog or post what you study.",
+  "📌 Tip: Plan your week every Sunday evening in 10 minutes.",
+];
+
+const rq = () => QUOTES[Math.floor(Math.random() * QUOTES.length)];
+const rt = () => TIPS[Math.floor(Math.random() * TIPS.length)];
+
+// ── RESPONSE DATABASE ─────────────────────────────────────
+const RESPONSES = {
+  "hi": () => `👋 Hello! Welcome to **College Survival Assistant Pro**!
+
+I'm your AI-powered college companion — here to guide you through:
+  📚 Academics & Exam Strategies
+  💻 Coding & DSA Roadmaps
+  🚀 Placement & Interview Prep
+  🎯 Internship Guidance
+  🤖 AI Career Paths
+  ⚡ Productivity & Focus
+  😌 Stress Management & Motivation
+
+💬 Type any topic or command to get started.
+📋 Type **help** to see all available commands.
+
+${rq()}`,
+
+  "hello": () => `🎓 Hello, future tech leader!
+
+You've reached **College Survival Assistant Pro** — your smartest study companion.
+
+🔥 Quick Start:
+  → study tips          → placement roadmap
+  → dsa roadmap         → ai roadmap
+  → python roadmap      → internship roadmap
+  → productivity tips   → motivation
+
+What would you like to explore today?
+
+${rq()}`,
+
+  "study tips": () => `📚 ULTIMATE STUDY TIPS FOR ENGINEERING STUDENTS
+═══════════════════════════════════════════════════
+
+🔬 PROVEN TECHNIQUES:
+
+  1️⃣  ACTIVE RECALL — Close the book and write what you remember.
+  2️⃣  SPACED REPETITION — Revise: Day 1 → Day 3 → Day 7 → Day 21.
+  3️⃣  FEYNMAN TECHNIQUE — Explain concepts in simple English.
+  4️⃣  POMODORO METHOD — 25 min deep work + 5 min break.
+  5️⃣  MIND MAPPING — Draw visual diagrams connecting concepts.
+
+📖 STUDY ENVIRONMENT:
+  • Study in the same place daily (habit trigger)
+  • Use blue/white lighting for alertness
+  • Background: lo-fi beats or nature sounds only
+
+📝 NOTE-TAKING (Cornell System):
+  • Topic | Notes | Summary
+  • Colors: Red = Important, Blue = Examples, Green = Formulae
+  • Summarize each lecture in 5 bullet points
+
+⚠️  AVOID:
+  • Passive re-reading (most common mistake!)
+  • Studying in bed (you'll sleep!)
+  • Multitasking while studying
+
+${rt()}`,
+
+  "exam tips": () => `📝 EXAM PREPARATION MASTERY GUIDE
+══════════════════════════════════════
+
+📅 TIMELINE STRATEGY:
+  • 4 weeks before → Complete syllabus revision
+  • 2 weeks before → Practice previous year papers
+  • 1 week before  → Formulas, definitions, diagrams
+  • Night before   → Light revision ONLY. Sleep by 10 PM!
+  • Exam morning   → Eat breakfast, arrive 15 min early
+
+✏️ DURING THE EXAM:
+  1. Read ALL questions first (2 minutes)
+  2. Attempt easy questions first → build confidence
+  3. Allocate time per question based on marks
+  4. Write neat diagrams with labels — easy marks!
+  5. Never leave any question blank!
+
+🚫 EXAM NIGHT DON'Ts:
+  ❌ Don't start new topics the night before
+  ❌ Don't skip sleep to study (destroys memory)
+  ❌ Don't miss breakfast on exam day
+  ❌ Don't compare with classmates before the exam
+
+💡 Pro Tip: Teach the syllabus to a friend 3 days before.
+   If you can teach it, you've mastered it.
+
+${rt()}`,
+
+  "viva tips": () => `🎤 VIVA VOCE PREPARATION — EXPERT GUIDE
+════════════════════════════════════════════
+
+🧠 WHAT EXAMINERS LOOK FOR:
+  • Conceptual clarity (not memorization)
+  • Confidence in explaining
+  • Practical understanding
+  • Ability to answer "why" not just "what"
+
+📋 PREPARATION STEPS:
+  1️⃣  Read the practical manual thoroughly
+  2️⃣  Understand the AIM and THEORY of each experiment
+  3️⃣  Know the PROCEDURE step-by-step
+  4️⃣  Prepare for "What if" questions
+  5️⃣  Revise apparatus, formulae, and units
+
+🗣️ DURING THE VIVA:
+  ✅ Maintain eye contact with the examiner
+  ✅ Speak slowly and clearly
+  ✅ If unsure — say "I'm not 100% sure but I believe..."
+  ✅ Draw diagrams when explaining — shows understanding
+  ✅ Dress neatly and carry your journal/record book
+
+❓ COMMON QUESTIONS:
+  • What is the aim of this experiment?
+  • What is the principle behind this?
+  • What are the sources of error?
+  • What are the real-world applications?
+
+${rt()}`,
+
+  "how to improve cgpa": () => `🎯 HOW TO IMPROVE YOUR CGPA — COMPLETE GUIDE
+══════════════════════════════════════════════════
+
+📊 CGPA IMPROVEMENT FRAMEWORK:
+
+  🔵 STEP 1: UNDERSTAND THE GRADING SYSTEM
+    • Know how grades map to CGPA in your university
+    • Identify subjects with highest credit weightage
+    • Focus extra effort on high-credit subjects
+
+  🔵 STEP 2: ATTEND ALL CLASSES
+    • Presence = exposure to exam-hinted topics
+    • Professors give 5-10 marks for participation
+    • 75%+ attendance is mandatory — no risk!
+
+  🔵 STEP 3: CRACK INTERNALS (Internal = 40-50% of marks)
+    • Submit ALL assignments — even incomplete ones score
+    • Be present for class tests, quizzes, seminars
+    • Develop rapport with subject professors
+
+  🔵 STEP 4: STRATEGIC SEMESTER PLANNING
+    • Weeks 1-8:   Study consistently, make chapter notes
+    • Weeks 9-12:  Start revision + previous year papers
+    • Weeks 13-15: Final revision, formula sheets, mock tests
+
+  🔵 STEP 5: SMART STUDY HABITS
+    • Study high-weightage topics first
+    • Group study: 2-3 people max (not a social session!)
+    • Join or form a peer-learning group
+
+🏆 TARGET MILESTONES:
+  Below 6.0   → Clear backlogs + improve internals
+  6.0 - 7.5   → Improve exam scores + lab work
+  7.5 - 9.0+  → Consistency + presentation quality
+
+${rt()}`,
+
+  "how to avoid backlogs": () => `⚠️ COMPLETE GUIDE TO AVOIDING BACKLOGS
+═════════════════════════════════════════════
+
+📌 WHAT CAUSES BACKLOGS?
+  • Irregular attendance & low internal marks
+  • Not studying throughout the semester
+  • Poor exam strategy & leaving topics untouched
+  • Underestimating difficult subjects
+
+🛡️ THE ANTI-BACKLOG STRATEGY:
+
+  WEEKLY (Non-Negotiable):
+  ✅ Monday-Friday: Attend ALL lectures
+  ✅ Saturday: Weekly revision (2-3 hours)
+  ✅ Sunday: Plan next week + solve assignments
+
+  MONTHLY:
+  ✅ Complete all lab practicals on time
+  ✅ Submit every assignment (even partial submissions)
+  ✅ Identify weak topics and address them early
+
+  BEFORE EXAMS:
+  ✅ Practice 3-5 years of previous papers
+  ✅ Focus on repeated/high-mark questions
+  ✅ Don't leave any unit completely untouched
+
+🚨 BACKLOG RECOVERY PLAN:
+  1. Don't panic — it IS fixable
+  2. Register for supplementary exams immediately
+  3. Dedicate 4 hours/day to backlog subjects
+  4. Focus on important topics (80/20 rule)
+  5. Solve previous year papers exhaustively
+
+${rt()}`,
+
+  "python roadmap": () => `🐍 PYTHON COMPLETE LEARNING ROADMAP
+═════════════════════════════════════════
+
+📍 PHASE 1: PYTHON BASICS (Month 1-2)
+  ✅ Installation & Setup (VS Code + Python)
+  ✅ Variables, Data Types (int, float, str, bool)
+  ✅ Conditional Statements (if-elif-else)
+  ✅ Loops (for, while)
+  ✅ Lists, Tuples, Dictionaries, Sets
+  ✅ Functions & Recursion
+  ✅ String Manipulation & File Handling
+  📦 Resource: CS50P, freeCodeCamp YouTube
+
+📍 PHASE 2: INTERMEDIATE (Month 3-4)
+  ✅ Object-Oriented Programming (OOP)
+  ✅ Modules & Packages, Exception Handling
+  ✅ List Comprehensions, Lambda, Map, Filter
+  ✅ pip & virtual environments
+  📦 Resource: Automate the Boring Stuff (free book)
+
+📍 PHASE 3: PROJECTS (Month 5-6)
+  ✅ Build: To-do CLI App
+  ✅ Build: Web Scraper (BeautifulSoup)
+  ✅ Build: Data Analyzer (Pandas)
+  ✅ Build: REST API (Flask)
+  ✅ Build: This Chatbot! 🤖
+  📦 Resource: Real Python, Python.org docs
+
+📍 PHASE 4: SPECIALIZATION (Month 7+)
+  🔵 Web Dev   → Django/Flask → Full Stack
+  🔵 Data Sci  → Pandas, NumPy, Matplotlib
+  🔵 AI/ML     → TensorFlow, PyTorch
+  🔵 Automation → Selenium, PyAutoGUI
+
+💼 Push EVERY project to GitHub!
+
+${rt()}`,
+
+  "dsa roadmap": () => `🔷 DATA STRUCTURES & ALGORITHMS (DSA) ROADMAP
+══════════════════════════════════════════════════
+
+⏱️ TOTAL TIME: 4-6 months (1-2 hours daily)
+
+📍 PHASE 1: FOUNDATIONS (Week 1-4)
+  ✅ Time & Space Complexity (Big O Notation)
+  ✅ Arrays & Strings (must master!)
+  ✅ Two Pointer Technique
+  ✅ Sliding Window & Prefix Sum
+
+📍 PHASE 2: CORE DATA STRUCTURES (Week 5-12)
+  ✅ Linked Lists (Single, Double, Circular)
+  ✅ Stacks & Queues
+  ✅ Hash Maps & Hash Sets
+  ✅ Trees (Binary Tree, BST)
+  ✅ Heaps / Priority Queues
+  ✅ Graphs (BFS, DFS)
+  ✅ Tries
+
+📍 PHASE 3: ALGORITHMS (Week 13-20)
+  ✅ Sorting (Merge, Quick, Heap)
+  ✅ Binary Search (all patterns)
+  ✅ Recursion & Backtracking
+  ✅ Dynamic Programming (most asked!)
+  ✅ Greedy Algorithms
+
+📍 PHASE 4: INTERVIEW PREP (Week 21-24)
+  ✅ LeetCode: 150+ problems
+  ✅ Focus: Easy(50) → Medium(80) → Hard(20)
+  ✅ NeetCode.io (best free resource!)
+  ✅ Mock interviews on Pramp
+
+🎯 Interview Ready Checklist:
+  ☐ Arrays ☐ Strings ☐ LinkedList ☐ Trees
+  ☐ DP ☐ Graphs ☐ Backtracking ☐ Heaps
+
+${rt()}`,
+
+  "leetcode tips": () => `⚡ LEETCODE MASTERY GUIDE
+══════════════════════════════
+
+🎯 THE RIGHT APPROACH:
+
+  1️⃣  DON'T GRIND BLINDLY
+     • Don't solve 500 random problems
+     • Focus on PATTERNS, not individual problems
+     • 150 quality problems > 500 random ones
+
+  2️⃣  TIME LIMIT RULE
+     • Give yourself 20-30 min per problem
+     • Stuck after 20 min → look at hints
+     • After 30 min → understand solution → re-solve from scratch
+
+  3️⃣  THE LEARNING LOOP
+     Solve → Understand pattern → Identify category →
+     Re-solve without looking → Revisit after 3 days
+
+  4️⃣  TOPIC ORDER:
+     Arrays → Strings → Hashing → Two Pointers →
+     Sliding Window → Binary Search → Linked Lists →
+     Trees → Graphs → Dynamic Programming
+
+📊 DAILY TARGETS:
+  • Beginner: 1 easy/day
+  • Intermediate: 1 medium/day
+  • Advanced: 1 medium + 1 hard attempt/day
+
+🏆 MUST-DO:
+  → LeetCode Top 150 Interview Questions
+  → NeetCode 150 (neetcode.io) — best free resource!
+  → Company-specific problem sets
+
+${rt()}`,
+
+  "github tips": () => `🐙 GITHUB MASTERY FOR STUDENTS
+════════════════════════════════════
+
+📌 WHY GITHUB MATTERS:
+  • Your GitHub profile IS your portfolio
+  • Recruiters check GitHub before calling you
+  • Top companies look for it specifically
+
+🚀 PROFILE SETUP:
+  ✅ Professional username (no random numbers!)
+  ✅ Profile photo, bio, location
+  ✅ LinkedIn & portfolio link
+  ✅ Pin your 6 best repositories
+
+📂 DAILY HABITS:
+  • Commit code every single day (green squares!)
+  • Write clear README.md for EVERY project
+  • Use meaningful commit messages
+  • Create branches for features
+
+📝 PERFECT README STRUCTURE:
+  ## Project Title
+  ## Description + Screenshot
+  ## Tech Stack
+  ## Features
+  ## Installation Steps
+  ## Author & Contact
+
+🌱 OPEN SOURCE CONTRIBUTION:
+  • Look for "good first issue" labels
+  • Start with Hacktoberfest (October event)
+  • Even documentation fixes count!
+
+⌨️ KEY COMMANDS:
+  git init         → Initialize repo
+  git add .        → Stage all changes
+  git commit -m "" → Commit
+  git push         → Push to GitHub
+  git pull         → Get latest code
+
+${rt()}`,
+
+  "project ideas": () => `🏗️ PROJECT IDEAS FOR ENGINEERING STUDENTS
+════════════════════════════════════════════
+
+🔵 BEGINNER PROJECTS:
+  1. Personal Portfolio Website
+  2. Calculator App (CLI or GUI)
+  3. To-Do List Application
+  4. Number Guessing Game
+  5. Basic Quiz Application
+
+🟡 INTERMEDIATE PROJECTS:
+  1. Weather App (REST API integration)
+  2. Expense Tracker with charts
+  3. Blog Website (CRUD operations)
+  4. Movie Recommendation System
+  5. Student Management System
+  6. College Survival Chatbot like THIS one! 🤖
+
+🔴 ADVANCED PROJECTS:
+  1. E-commerce Website (React + Django)
+  2. Real-time Chat (WebSockets)
+  3. Face Detection System (OpenCV)
+  4. Resume Scanner with keyword matching
+  5. Sentiment Analysis Dashboard
+  6. IoT Home Automation System
+
+🏆 HACKATHON-WINNING IDEAS:
+  1. AI-powered disaster response app
+  2. Agricultural disease detection via mobile
+  3. Real-time sign language translator
+  4. Smart waste management system
+  5. Mental health monitoring platform
+
+💡 TIP: Pick something that solves a REAL problem.
+   Great projects = Real Problem + Clean Code + Great UI
+
+${rt()}`,
+
+  "hackathon tips": () => `🏆 HOW TO WIN HACKATHONS — INSIDER GUIDE
+═════════════════════════════════════════════
+
+⚡ BEFORE THE HACKATHON:
+  ✅ Form diverse team: frontend + backend + design + presenter
+  ✅ Research previous winners from that hackathon
+  ✅ Prepare your dev environment in advance
+  ✅ Bring chargers, extensions, snacks!
+
+🎯 DURING THE HACKATHON:
+
+  FIRST 2 HOURS:
+  → Brainstorm → pick 1 clear problem
+  → Define solution in ONE sentence
+  → Assign roles immediately
+  → Set up GitHub repo
+
+  MIDDLE PHASE:
+  → Build MVP (Minimum Viable Product) first
+  → Working demo > perfect code
+  → Check in with teammates every 2 hours
+
+  FINAL 2 HOURS:
+  → Polish the demo flow (remove bugs from demo!)
+  → Prepare 3-minute pitch
+  → Create 5-slide presentation
+  → Practice demo once
+
+🎤 WINNING PITCH (3 minutes):
+  1. The Problem (30s) — Make judges feel the pain
+  2. Your Solution (60s) — Demo it LIVE
+  3. How It Works (30s) — Tech stack
+  4. Business Potential (30s) — Market size
+  5. Team (30s) — Why YOU will win
+
+🏅 JUDGES CARE ABOUT:
+  Innovation > Perfection
+  Working Demo > Beautiful Code
+
+${rt()}`,
+
+  "internship roadmap": () => `🎯 INTERNSHIP ACQUISITION ROADMAP
+═══════════════════════════════════════
+
+📍 PHASE 1: BUILD (Months 1-4)
+  ✅ Learn a marketable skill (Python/Web Dev/Data)
+  ✅ Build 2-3 portfolio projects
+  ✅ Create GitHub profile (push code daily)
+  ✅ Set up LinkedIn professionally
+
+📍 PHASE 2: PREPARE (Months 5-6)
+  ✅ Create a 1-page resume (strictly 1 page!)
+  ✅ Write a tailored cover letter template
+  ✅ Get resume reviewed by seniors/professors
+  ✅ Practice behavioral questions (STAR method)
+
+📍 PHASE 3: APPLY (Month 6-7)
+  ✅ Apply to 50+ companies (cast wide net!)
+  ✅ Platforms: LinkedIn, Internshala, AngelList
+  ✅ Ask professors/alumni for referrals
+  ✅ Follow up on applications after 1 week
+
+📍 PHASE 4: INTERVIEW
+  ✅ Technical: Coding problems (easy-medium)
+  ✅ HR: "Why this company?" — research beforehand!
+  ✅ Take notes after every interview
+
+🏆 BEST INTERNSHIP PLATFORMS:
+  • Internshala.com   → Largest in India
+  • LinkedIn Jobs     → Best for startups & MNCs
+  • AngelList         → Startup internships
+  • Wellfound         → Remote internships
+
+${rt()}`,
+
+  "resume tips": () => `📄 RESUME WRITING MASTERCLASS
+══════════════════════════════════
+
+📏 GOLDEN RULE: 1 PAGE ONLY for freshers!
+
+📋 STRUCTURE:
+  ─────────────────────────────────
+  NAME (Large, Bold)
+  Email | Phone | LinkedIn | GitHub
+  ─────────────────────────────────
+  EDUCATION
+  College | Degree | CGPA | Year
+  ─────────────────────────────────
+  SKILLS
+  Languages, Tools, Frameworks
+  ─────────────────────────────────
+  PROJECTS (Most Important!)
+  Name | Tech Stack | Impact
+  ─────────────────────────────────
+  EXPERIENCE / INTERNSHIPS
+  ─────────────────────────────────
+  ACHIEVEMENTS / CERTIFICATIONS
+  ─────────────────────────────────
+
+✅ DO:
+  • Use action verbs: Built, Designed, Implemented, Led
+  • Quantify: "Improved performance by 40%"
+  • Include GitHub link prominently
+  • Use clean, ATS-friendly format
+
+❌ DON'T:
+  • Photos, colors, graphics in resume
+  • Paragraphs — use bullet points only
+  • Fancy fonts (ATS can't read them!)
+  • Leave gaps unexplained
+
+🔧 TOOLS:
+  • Resume.io (clean templates)
+  • Jobscan.co (ATS compatibility checker)
+  • Grammarly (spell/grammar check)
+
+${rt()}`,
+
+  "linkedin tips": () => `💼 LINKEDIN PROFILE OPTIMIZATION
+════════════════════════════════════════
+
+📊 FACTS:
+  • 87% of recruiters use LinkedIn to find candidates
+  • Profiles with photos get 21x more views
+  • "Open to Work" badge gets 2x more recruiter messages
+
+🔑 SECTIONS TO PERFECT:
+
+  1. PROFILE PHOTO
+     → Professional headshot (not a selfie!)
+     → Light background, professional clothes
+
+  2. HEADLINE (Most Critical!)
+     ❌ "Student at XYZ College"
+     ✅ "Full Stack Dev | Python | React | Building cool things"
+
+  3. ABOUT SECTION
+     → 3-4 lines: who you are + what you're building
+     → Include your goal + contact info
+
+  4. PROJECTS & EXPERIENCE
+     → Add EVERY internship, project, hackathon
+     → Describe tech stack and impact
+
+  5. SKILLS
+     → Add 10-15 skills, get endorsements
+
+🔗 NETWORKING STRATEGY:
+  → Connect with 5 new people daily (seniors, alumni)
+  → Post about what you're learning weekly
+  → Comment thoughtfully on industry posts
+  → Message professionals respectfully
+
+${rt()}`,
+
+  "placement roadmap": () => `🚀 PLACEMENT PREPARATION — COMPLETE ROADMAP
+══════════════════════════════════════════════
+
+📅 YEAR-WISE TIMELINE:
+
+  📍 2ND YEAR:
+  → Learn DSA fundamentals
+  → Build 2-3 good projects
+  → Get first internship
+
+  📍 3RD YEAR:
+  → LeetCode 150+ problems
+  → Strong internship at reputable company
+  → Build full-stack project
+
+  📍 4TH YEAR (Placement Season):
+
+  ROUND 1: APTITUDE TEST
+  → Quantitative, Logical, Verbal Reasoning
+  → Practice: IndiaBix, PrepInsta, RS Aggarwal
+
+  ROUND 2: CODING ROUND
+  → 2-3 problems in 60-90 minutes
+  → DSA + speed + accuracy
+
+  ROUND 3: TECHNICAL INTERVIEW (2-3 rounds)
+  → DSA + CS fundamentals (OS, DBMS, OOP, CN)
+  → Your projects in DETAIL (they will ask!)
+
+  ROUND 4: HR INTERVIEW
+  → "Tell me about yourself" (2-minute pitch)
+  → "Why this company?" (research beforehand!)
+  → Salary negotiation
+
+🎯 TIER-WISE TARGETS:
+  Tier 1: Google, Microsoft, Amazon, Adobe (₹20-50 LPA)
+  Tier 2: Flipkart, Swiggy, Razorpay (₹15-25 LPA)
+  Tier 3: TCS, Infosys, Wipro (₹3-7 LPA)
+
+${rt()}`,
+
+  "technical interview tips": () => `💡 TECHNICAL INTERVIEW CRACKING GUIDE
+═══════════════════════════════════════════
+
+🧠 WHAT TO STUDY:
+
+  DSA (50% of questions):
+  ✅ Arrays, Strings, Linked Lists
+  ✅ Trees, Graphs, Heaps
+  ✅ Dynamic Programming (MOST asked!)
+  ✅ Binary Search, Two Pointers
+
+  CS FUNDAMENTALS:
+  ✅ OOP: Inheritance, Polymorphism, Encapsulation
+  ✅ OS: Deadlock, Scheduling, Threads
+  ✅ DBMS: SQL, Normalization, Transactions
+  ✅ CN: TCP/IP, HTTP/HTTPS, DNS, OSI Model
+
+  PROJECTS (Mandatory):
+  ✅ Know your project inside-out
+  ✅ "What challenges did you face?"
+  ✅ "How would you scale this?"
+  ✅ "What would you do differently?"
+
+🗣️ DURING THE INTERVIEW:
+
+  THE FRAMEWORK (Always speak aloud!):
+  1. Understand the problem (ask clarifying questions)
+  2. State your approach before coding
+  3. Write clean, readable code
+  4. Test with examples (especially edge cases!)
+  5. Optimize if time permits
+
+⚡ COMMON MISTAKES:
+  ❌ Jumping to code without thinking
+  ❌ Staying silent (always think aloud!)
+  ❌ Giving up when stuck
+  ❌ Not testing your code
+
+${rt()}`,
+
+  "hr interview tips": () => `🤝 HR INTERVIEW MASTERY
+═══════════════════════════════════
+
+❓ TOP QUESTIONS & HOW TO ANSWER:
+
+  Q: "Tell me about yourself."
+  → Name → College → Skills → Projects → Goal
+  → Keep it to 90 seconds, practiced, confident
+
+  Q: "Why do you want to join this company?"
+  → Research the company's mission & products
+  → Connect YOUR skills to THEIR needs
+  → Show genuine enthusiasm, not generic answers!
+
+  Q: "What is your greatest weakness?"
+  → Pick a REAL weakness you're actively improving
+  → "I used to procrastinate but I now use
+     time-blocking and it's transformed my output."
+
+  Q: "Where do you see yourself in 5 years?"
+  → Show ambition + align with company's growth
+
+  Q: "Why should we hire you?"
+  → Skills + Projects + Attitude + Cultural fit
+
+🎭 BEHAVIORAL QUESTIONS (STAR METHOD):
+  Situation → Task → Action → Result
+
+  Example: "Tell me about a team challenge."
+  S: During our hackathon
+  T: Build an app in 24 hours
+  A: I organized the team into clear roles
+  R: We won 2nd place among 50 teams
+
+${rt()}`,
+
+  "what is ai": () => `🤖 ARTIFICIAL INTELLIGENCE — COMPLETE GUIDE
+════════════════════════════════════════════
+
+📖 DEFINITION:
+  AI is the science of building computer systems that can perform
+  tasks normally requiring human intelligence — understanding
+  language, recognizing images, making decisions, solving problems.
+
+🧠 TYPES OF AI:
+  1. NARROW AI (Exists Today)
+     → Designed for ONE specific task
+     → Examples: ChatGPT, Siri, Netflix recommendations
+
+  2. GENERAL AI (Future)
+     → Can perform ANY intellectual task like a human
+     → Does NOT exist yet — active research area
+
+🔬 AI SUBFIELDS:
+  • Machine Learning (ML) → Systems that learn from data
+  • Deep Learning (DL)    → Brain-inspired neural networks
+  • NLP                   → Understanding human language
+  • Computer Vision       → Understanding images/video
+  • Robotics              → Physical AI systems
+
+🌍 AI IN YOUR DAILY LIFE:
+  • Google Search, YouTube recommendations
+  • Gmail spam filter
+  • Swiggy/Zomato delivery optimization
+  • Banking fraud detection
+  • Medical diagnosis assistance
+
+💼 AI JOB MARKET:
+  Average AI Engineer: ₹12-30 LPA (India)
+  Global average: $120,000-$200,000/year
+
+${rt()}`,
+
+  "ai roadmap": () => `🤖 AI/ML CAREER ROADMAP
+══════════════════════════════════════════
+
+📍 PHASE 1: MATHEMATICS (Month 1-2)
+  ✅ Linear Algebra (vectors, matrices)
+  ✅ Statistics & Probability
+  ✅ Calculus (derivatives, gradients)
+  📦 Resource: 3Blue1Brown YouTube (free!)
+
+📍 PHASE 2: PYTHON FOR DATA SCIENCE (Month 2-3)
+  ✅ NumPy (numerical computing)
+  ✅ Pandas (data manipulation)
+  ✅ Matplotlib/Seaborn (visualization)
+  ✅ Scikit-learn (classical ML)
+  📦 Resource: Kaggle Learn (free!)
+
+📍 PHASE 3: MACHINE LEARNING (Month 4-6)
+  ✅ Supervised Learning (Regression, Classification)
+  ✅ Unsupervised Learning (Clustering)
+  ✅ Model Evaluation (overfitting, cross-validation)
+  📦 Resource: Andrew Ng ML Course (Coursera)
+
+📍 PHASE 4: DEEP LEARNING (Month 7-9)
+  ✅ Neural Networks (perceptrons, activation functions)
+  ✅ CNNs (image classification)
+  ✅ Transformers (backbone of ChatGPT)
+  📦 Resource: fast.ai, deeplearning.ai
+
+📍 PHASE 5: GEN AI (Month 10-12)
+  ✅ LLMs, Prompt Engineering
+  ✅ Fine-tuning, RAG
+  ✅ LangChain, HuggingFace
+
+🎯 PORTFOLIO PROJECTS:
+  → House Price Predictor
+  → Image Classifier
+  → Sentiment Analyzer
+  → Chatbot (like this!) 🤖
+
+${rt()}`,
+
+  "what is generative ai": () => `✨ GENERATIVE AI — THE FUTURE IS NOW
+═════════════════════════════════════════
+
+📖 DEFINITION:
+  Generative AI creates NEW content — text, images, audio, video,
+  and code — based on patterns learned from training data.
+
+🔑 KEY EXAMPLES:
+  • ChatGPT   → Generates human-like text
+  • DALL-E    → Generates images from text
+  • Suno      → Generates music from text
+  • GitHub Copilot → Generates code
+
+⚙️ HOW IT WORKS:
+  1. Massive data fed to the AI (billions of examples)
+  2. AI learns statistical patterns
+  3. When given a prompt → generates new content
+  4. Transformer architecture + attention = the magic
+
+🌍 IMPACT ON INDUSTRIES:
+  • Healthcare: Drug discovery, medical reports
+  • Education: Personalized learning
+  • Entertainment: AI movies, music, games
+  • Coding: AI writes 40-80% of code at some companies
+
+💼 CAREER OPPORTUNITIES:
+  • Prompt Engineer      → ₹15-40 LPA
+  • LLM Engineer         → ₹20-50 LPA
+  • AI Product Manager   → ₹25-60 LPA
+  • ML Research Scientist → ₹30-80+ LPA
+
+📚 START LEARNING:
+  → fast.ai (free)
+  → DeepLearning.AI specializations
+  → HuggingFace documentation
+
+${rt()}`,
+
+  "best ai tools": () => `🛠️ TOP AI TOOLS EVERY STUDENT NEEDS
+═════════════════════════════════════════
+
+📝 WRITING & RESEARCH:
+  • ChatGPT         → Brainstorming, writing, explanation
+  • Claude          → Analysis, coding, long documents
+  • Perplexity AI   → Real-time research with citations
+  • Notion AI       → Note-taking & summaries
+
+💻 CODING:
+  • GitHub Copilot  → AI code completion (FREE for students!)
+  • Cursor AI       → AI-powered code editor
+  • Replit AI       → Build apps with AI assistance
+
+🎨 DESIGN:
+  • Midjourney      → Professional AI image generation
+  • Canva AI        → Design with AI features
+  • Gamma.app       → AI-powered presentations
+
+📊 PRODUCTIVITY:
+  • Otter.ai        → Meeting transcription
+  • Beautiful.ai    → Smart slide design
+  • Taskade         → AI project management
+
+🧪 FOR ENGINEERING PROJECTS:
+  • Teachable Machine → Train ML models (no code!)
+  • Google Colab      → Free GPU for ML experiments
+  • HuggingFace       → Pre-trained models hub
+
+⚡ PRO TIP: Knowing how to USE these tools is itself
+   a career skill that employers pay ₹15-25 LPA for!
+
+${rt()}`,
+
+  "productivity tips": () => `⚡ PRODUCTIVITY SYSTEM FOR STUDENTS
+═════════════════════════════════════════
+
+🎯 THE 5-SYSTEM APPROACH:
+
+  SYSTEM 1: TIME BLOCKING
+  → Assign specific tasks to specific time slots
+  → Morning: Deep work (coding/studying)
+  → Afternoon: Classes & lab work
+  → Evening: Review & LeetCode
+
+  SYSTEM 2: WEEKLY REVIEW (Every Sunday, 30 min)
+  → What went well?
+  → What needs improvement?
+  → Top 3 goals for next week?
+
+  SYSTEM 3: MIT METHOD (Most Important Tasks)
+  → Every morning: identify 3 MITs
+  → Complete MITs before checking social media
+  → Never break this rule
+
+  SYSTEM 4: ENERGY MANAGEMENT
+  → High energy → Hard problems
+  → Medium energy → Study theory
+  → Low energy → Email, admin tasks
+
+  SYSTEM 5: DIGITAL MINIMALISM
+  → Remove social media from study devices
+  → Use Forest app (plants a tree while focusing!)
+  → Designate phone-free study hours
+
+📱 BEST APPS:
+  • Notion    → Notes + planning
+  • Todoist   → Task management
+  • Forest    → Focus timer
+  • Anki      → Spaced repetition
+
+${rt()}`,
+
+  "time management": () => `⏰ TIME MANAGEMENT MASTERY
+════════════════════════════════════
+
+📊 24-HOUR BREAKDOWN:
+  Sleep:    8 hours (non-negotiable!)
+  Classes:  6 hours (average)
+  Study:    4 hours (self-directed)
+  Projects: 1 hour
+  Health:   1 hour (exercise + food)
+  Fun:      2 hours
+  Admin:    1 hour (email, planning)
+  Buffer:   1 hour
+
+🗓️ WEEKLY SCHEDULE TEMPLATE:
+
+  MONDAY-FRIDAY:
+  6:00  → Wake up, exercise (20 min)
+  8:00  → Classes begin
+  1:00  → Lunch + short break
+  2:00  → Lab / practical
+  4:00  → Self-study (core subjects)
+  6:00  → Coding / Projects
+  8:00  → Dinner + relaxation
+  10:00 → Light reading / review
+  11:00 → Sleep
+
+  SATURDAY:
+  Morning:   Weekly revision + assignments
+  Afternoon: Personal projects
+  Evening:   Rest & recharge
+
+  SUNDAY:
+  Morning:   Weekly planning (30 min)
+  Afternoon: LeetCode practice
+  Evening:   Rest + prepare for Monday
+
+🔑 RULES:
+  1. Plan next day the night before (10 min)
+  2. Hardest task FIRST (eat the frog!)
+  3. Use "dead time" (commute = podcasts)
+  4. Batch similar tasks together
+
+${rt()}`,
+
+  "avoid procrastination": () => `🧠 DEFEAT PROCRASTINATION FOREVER
+══════════════════════════════════════
+
+🔬 WHY WE PROCRASTINATE (The Science):
+  Procrastination is NOT laziness.
+  It's emotion regulation — your brain avoids tasks
+  that cause: Anxiety, Boredom, Self-doubt, or
+  Fear of failure.
+
+⚔️ 5 PROVEN ANTI-PROCRASTINATION TACTICS:
+
+  1. THE 2-MINUTE RULE
+     If it takes < 2 minutes → do it NOW.
+     "I'll just open the textbook" → You've started!
+
+  2. IMPLEMENTATION INTENTIONS
+     ❌ "I'll study physics today"
+     ✅ "I'll study Physics Ch.3 at 4PM in my room"
+     Specific plans are 3x more likely to happen.
+
+  3. REDUCE STARTING FRICTION
+     • Keep laptop open to the task
+     • Close social media tabs
+     • Phone in another room
+     • Books already on the desk
+
+  4. THE 5-MINUTE HACK
+     "I'll work for just 5 minutes."
+     → Almost always leads to 25+ minutes of work
+
+  5. ACCOUNTABILITY PARTNER
+     Share daily goals with a friend.
+     Public commitment = higher follow-through
+
+🚫 TRIGGERS TO AVOID:
+  → Social media notifications
+  → Comfortable bed while "studying"
+  → Vague tasks ("study math" vs "solve 5 integrals")
+  → Waiting for "the right mood" (it never comes!)
+
+${rt()}`,
+
+  "stress management": () => `😌 STRESS MANAGEMENT FOR STUDENTS
+══════════════════════════════════════
+
+💡 First: Stress is NORMAL.
+   Engineering is hard. The goal is MANAGEABLE stress.
+
+🧘 IMMEDIATE RELIEF (When stressed NOW):
+  • Box Breathing: Inhale 4s → Hold 4s → Exhale 4s → Hold 4s
+  • 5-4-3-2-1: Name 5 things you see, 4 hear, 3 touch
+  • Take a 10-minute walk (most underrated reliever!)
+  • Splash cold water on your face
+
+✅ DAILY HABITS:
+  ✅ 7-8 hours of sleep (most important!)
+  ✅ Exercise 3x per week minimum
+  ✅ Eat real meals (never skip food)
+  ✅ Talk to friends/family regularly
+  ✅ Gratitude: 3 things daily
+  ✅ Limit social media (comparison = stress)
+
+📚 STUDY STRESS RELIEF:
+  ✅ Break big tasks into tiny steps
+  ✅ Accept imperfection — done > perfect
+  ✅ Compare yourself ONLY to yesterday's you
+  ✅ Celebrate small wins
+
+🆘 WHEN TO SEEK HELP:
+  If stress feels overwhelming for 2+ weeks:
+  → Talk to college counselor
+  → Talk to a trusted professor/mentor
+  → iCall (India): 9152987821 (free helpline)
+
+❤️ Remember: Your mental health > your CGPA.
+
+${rq()}`,
+
+  "motivation": () => `🔥 ULTIMATE MOTIVATION FOR STUDENTS
+═══════════════════════════════════════
+
+💭 THE TRUTH ABOUT MOTIVATION:
+  "Motivation is what gets you started.
+   Habit is what keeps you going." — Jim Ryun
+
+  Don't wait for motivation to START.
+  START, and motivation will follow.
+
+🌟 YOUR JOURNEY MATTERS:
+  Every concept you struggle with, every problem
+  you solve, every late night you push through —
+  builds a version of you that most people
+  will NEVER become.
+
+📖 INSPIRING STORIES:
+  • Sundar Pichai — IIT Kharagpur → CEO of Google
+  • Satya Nadella — Manipal University → CEO of Microsoft
+  • Jeff Bezos — Worked in a garage → Amazon
+  • Your college, CGPA, background — none of it defines you.
+  → Your WORK ETHIC defines you.
+
+⚡ DAILY RITUALS:
+  ✅ Read 10 pages of inspiring book each morning
+  ✅ Listen to motivational podcasts while commuting
+  ✅ Write 3 things you're grateful for each night
+  ✅ Review your goals every Sunday
+  ✅ Surround yourself with people who push you up
+
+${rq()}`,
+
+  "college life tips": () => `🎓 MAKE THE MOST OF COLLEGE LIFE
+══════════════════════════════════════
+
+🏆 College = MORE than marks. It's about GROWTH.
+
+  ACADEMICS (40%):
+  ✅ Aim for 7.5+ CGPA (shortlisted everywhere)
+  ✅ Clear ALL exams — no backlogs
+  ✅ Build 2-3 genuine professor relationships
+
+  SKILLS (40%):
+  ✅ Learn to code proficiently
+  ✅ Join technical clubs (Coding, Robotics, AI)
+  ✅ Participate in hackathons (win OR lose — you learn)
+  ✅ Do at least 2 internships before graduation
+
+  SOCIAL (20%):
+  ✅ Join 1-2 cultural/sports activities
+  ✅ Build genuine friendships (not just contacts)
+  ✅ Develop communication & leadership skills
+
+🚫 AVOID:
+  ❌ All 4 years only studying (no skills = no job)
+  ❌ All 4 years only partying (no results = no job)
+  ❌ Comparing your journey to others
+  ❌ Negative friend groups
+
+💡 THE 40-40-20 RULE:
+  40% Studies | 40% Skills | 20% Fun
+  This balance = dream placement + great memories.
+
+${rt()}`,
+
+  "i want to become software engineer": () => `💻 ROADMAP TO BECOME A SOFTWARE ENGINEER
+══════════════════════════════════════════════
+
+🎯 REQUIRED SKILLS:
+
+  TECHNICAL:
+  ✅ Programming (Python/Java/C++)
+  ✅ Data Structures & Algorithms
+  ✅ System Design (for senior roles)
+  ✅ Databases (SQL + NoSQL)
+  ✅ Git/GitHub
+  ✅ Cloud Basics (AWS/Azure/GCP)
+  ✅ One framework (React/Django/Spring)
+
+  SOFT SKILLS:
+  ✅ Problem-solving mindset
+  ✅ Technical communication
+  ✅ Team collaboration
+  ✅ Continuous learning habit
+
+📅 4-YEAR COLLEGE PLAN:
+  Year 1: Python/C++ | Basic projects | GitHub
+  Year 2: DSA + Web/App Dev | First internship
+  Year 3: Advanced DSA + Projects | Strong internship
+  Year 4: Full prep | 100+ LeetCode | Apply 50+ companies
+
+💼 SALARY EXPECTATIONS (India):
+  • Tier 3 company (fresher): ₹3-6 LPA
+  • Tier 2 company (fresher): ₹8-15 LPA
+  • Tier 1 company (fresher): ₹20-50 LPA
+  • Senior Engineer (7+ yrs): ₹40-80+ LPA
+
+🏢 TARGET COMPANIES:
+  FAANG+: Google, Meta, Amazon, Microsoft, Apple
+  Unicorns: Flipkart, Swiggy, Razorpay, CRED
+  MNCs: Salesforce, Adobe, Intuit, Cisco
+
+${rt()}`,
+
+  "future skills": () => `🔮 FUTURE SKILLS FOR 2024-2030
+═════════════════════════════════════
+
+🚀 SKILLS THAT WILL DOMINATE:
+
+  1. AI & MACHINE LEARNING
+     Every industry is being transformed by AI.
+     Even if you don't become an AI engineer —
+     understanding AI gives you a massive edge.
+     Learn: Python + ML basics + Prompt Engineering
+
+  2. CLOUD COMPUTING
+     94% of companies use cloud services.
+     Top platforms: AWS, Azure, Google Cloud
+     AWS Solutions Architect certification = high value
+
+  3. CYBERSECURITY
+     3.5 million unfilled jobs globally.
+     Every digital system needs security.
+     Learn: Ethical hacking, network security
+
+  4. DATA ENGINEERING
+     Every company runs on data.
+     Learn: SQL, Spark, Kafka, Airflow, dbt
+
+  5. WEB3 & BLOCKCHAIN
+     Decentralized finance, smart contracts.
+     Learn: Solidity, Web3.js
+
+  6. EDGE COMPUTING & IoT
+     Autonomous vehicles, smart cities, wearables.
+     Physical meets digital.
+
+💡 EVERGREEN SKILLS (Never Expire):
+  • Problem solving
+  • Critical thinking
+  • Clear communication
+  • Learning how to learn
+
+${rt()}`,
+
+  "best coding websites": () => `🌐 TOP CODING WEBSITES FOR STUDENTS
+════════════════════════════════════════
+
+📚 LEARNING PLATFORMS:
+  1. freeCodeCamp.org   → Free, certified, project-based
+  2. The Odin Project   → Best for web development
+  3. CS50 (Harvard)     → Best CS foundation (FREE!)
+  4. Coursera           → University-grade courses
+  5. NPTEL              → IIT/IISc courses (Indian students!)
+
+⚔️ COMPETITIVE PROGRAMMING:
+  1. LeetCode           → Best for placements
+  2. HackerRank         → Beginner + certifications
+  3. CodeChef           → Indian competitive platform
+  4. Codeforces         → Advanced competitive
+  5. InterviewBit       → Interview-focused prep
+
+🏗️ PROJECT BUILDING:
+  1. GitHub             → Version control + showcase
+  2. Replit             → Code in browser (no setup)
+  3. CodePen            → Frontend projects
+  4. Kaggle             → Data science + datasets
+
+📖 REFERENCE:
+  1. MDN Web Docs       → HTML/CSS/JS reference
+  2. Python.org         → Official Python docs
+  3. GeeksforGeeks      → Concept explanations
+  4. Stack Overflow     → Debugging help
+
+🎥 YOUTUBE:
+  • Traversy Media, Fireship, Abdul Bari (DSA)
+  • Chai aur Code (Hindi), Jenny's Lectures
+
+${rt()}`,
+
+  "help": () => `📋 COLLEGE SURVIVAL ASSISTANT PRO — COMMANDS
+═══════════════════════════════════════════════════
+
+👋 GREETINGS:
+   hi  |  hello  |  good morning  |  good evening
+
+📚 ACADEMICS:
+   study tips          → Master study techniques
+   exam tips           → Ace your exams
+   viva tips           → Crush viva interviews
+   how to improve cgpa → CGPA improvement guide
+   how to avoid backlogs → Stay on track
+   best study technique → Science-backed methods
+   semester preparation → Semester success plan
+
+💻 CODING:
+   python roadmap       → Python learning path
+   dsa roadmap          → DSA complete guide
+   coding roadmap       → Year-wise coding plan
+   leetcode tips        → Problem-solving mastery
+   github tips          → GitHub for students
+   best coding websites → Top learning platforms
+
+🏗️ PROJECTS:
+   project ideas        → 20+ project ideas
+   hackathon tips       → Win hackathons
+
+🎯 INTERNSHIPS:
+   internship roadmap   → Get your first internship
+   resume tips          → Craft a winning resume
+   linkedin tips        → LinkedIn optimization
+
+🚀 PLACEMENTS:
+   placement roadmap    → Complete placement guide
+   technical interview tips → Crack tech interviews
+   hr interview tips    → Win HR rounds
+
+🤖 AI CAREERS:
+   what is ai           → AI explained simply
+   ai roadmap           → AI learning path
+   best ai tools        → Top AI tools
+   what is generative ai → Gen AI explained
+
+⚡ PRODUCTIVITY:
+   productivity tips    → Performance system
+   time management      → Schedule mastery
+   avoid procrastination → Beat procrastination
+
+😌 STUDENT LIFE:
+   stress management    → Handle exam stress
+   motivation           → Get inspired
+   college life tips    → Make most of college
+
+💼 CAREER:
+   i want to become software engineer → Full SE roadmap
+   future skills        → Skills for 2030
+
+🔧 UTILITY:
+   date                 → Today's date
+   time                 → Current time
+
+💡 TIP: You can also ask naturally!
+   "how do I get an internship" works just as well.`,
+};
+
+// ── KEYWORD MATCHING ENGINE ───────────────────────────────
+function processInput(raw) {
+  const q = raw.toLowerCase().trim().replace(/[?!.]/g, '');
+
+  // Direct match
+  if (RESPONSES[q]) return RESPONSES[q]();
+
+  // Date / Time
+  if (q === 'date') {
+    const d = new Date();
+    return `📅 TODAY'S DATE\n═══════════════\n  ${d.toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'})}\n\n💡 Study Reminder: Every day counts. Plan today!\n\n${rt()}`;
+  }
+  if (q === 'time') {
+    const t = new Date();
+    return `⏰ CURRENT TIME\n════════════════\n  ${t.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'})}\n\n💡 ${rt()}`;
+  }
+
+  // Keyword patterns
+  if (/hi|hello|hey|hii|helo|howdy/.test(q)) return RESPONSES["hello"]();
+  if (/good morning/.test(q)) return RESPONSES["hi"]();
+  if (/good evening|good night/.test(q)) return RESPONSES["hi"]();
+  if (/cgpa|gpa|grade|marks/.test(q)) return RESPONSES["how to improve cgpa"]();
+  if (/backlog/.test(q)) return RESPONSES["how to avoid backlogs"]();
+  if (/study.tip|how.to.study|tips.for.study/.test(q)) return RESPONSES["study tips"]();
+  if (/exam/.test(q)) return RESPONSES["exam tips"]();
+  if (/viva/.test(q)) return RESPONSES["viva tips"]();
+  if (/semester/.test(q)) return RESPONSES["semester preparation"]();
+  if (/best.study|study.technique|feynman|pomodoro|spaced/.test(q)) return RESPONSES["study tips"]();
+  if (/dsa|data.struct|algorithm/.test(q)) return RESPONSES["dsa roadmap"]();
+  if (/python/.test(q)) return RESPONSES["python roadmap"]();
+  if (/java\b/.test(q) && /road/.test(q)) return RESPONSES["coding roadmap"]();
+  if (/leetcode|leet.code/.test(q)) return RESPONSES["leetcode tips"]();
+  if (/github|git\b/.test(q)) return RESPONSES["github tips"]();
+  if (/coding.website|best.website/.test(q)) return RESPONSES["best coding websites"]();
+  if (/coding.road|learn.code|start.coding|what.is.programming/.test(q)) return RESPONSES["coding roadmap"]();
+  if (/project.idea|what.project|mini.project/.test(q)) return RESPONSES["project ideas"]();
+  if (/hackathon/.test(q)) return RESPONSES["hackathon tips"]();
+  if (/portfolio/.test(q)) return RESPONSES["project ideas"]();
+  if (/internship/.test(q)) return RESPONSES["internship roadmap"]();
+  if (/resume|cv\b/.test(q)) return RESPONSES["resume tips"]();
+  if (/linkedin/.test(q)) return RESPONSES["linkedin tips"]();
+  if (/placement|job|campus.placement/.test(q)) return RESPONSES["placement roadmap"]();
+  if (/technical.interview|tech.interview|coding.interview/.test(q)) return RESPONSES["technical interview tips"]();
+  if (/hr.interview|hr.round|behavioral/.test(q)) return RESPONSES["hr interview tips"]();
+  if (/generative.ai|gen.ai|genai|chatgpt/.test(q)) return RESPONSES["what is generative ai"]();
+  if (/machine.learning|ml\b|deep.learning/.test(q)) return RESPONSES["ai roadmap"]();
+  if (/ai.road|ai.career|ai.engineer/.test(q)) return RESPONSES["ai roadmap"]();
+  if (/ai.tool|best.ai/.test(q)) return RESPONSES["best ai tools"]();
+  if (/what.is.ai|artificial.intel/.test(q)) return RESPONSES["what is ai"]();
+  if (/ai\b/.test(q) && /learn|start|begin/.test(q)) return RESPONSES["ai roadmap"]();
+  if (/productivity/.test(q)) return RESPONSES["productivity tips"]();
+  if (/time.manage|manage.time/.test(q)) return RESPONSES["time management"]();
+  if (/procrastinat|lazy|distract/.test(q)) return RESPONSES["avoid procrastination"]();
+  if (/stress|anxiety|mental.health|overwhelm/.test(q)) return RESPONSES["stress management"]();
+  if (/motivat|inspire|depress|sad|quit/.test(q)) return RESPONSES["motivation"]();
+  if (/college.life|hostel|friend/.test(q)) return RESPONSES["college life tips"]();
+  if (/software.engineer|sde|developer/.test(q)) return RESPONSES["i want to become software engineer"]();
+  if (/future.skill|skill.2024|skill.2025|2030/.test(q)) return RESPONSES["future skills"]();
+  if (/help|command|menu|what.can.you/.test(q)) return RESPONSES["help"]();
+  if (/quote|inspir/.test(q)) return `✨ YOUR DAILY INSPIRATION\n══════════════════════════\n\n${rq()}\n\n🔥 Keep going. You're doing better than you think.\n\n${rt()}`;
+  if (/tip/.test(q)) return `💡 TODAY'S PRODUCTIVITY TIP\n══════════════════════════════\n\n${rt()}\n\n${rq()}`;
+
+  // Unknown
+  return `❓ I couldn't find a perfect match for: "${raw}"\n\n💡 Try one of these:\n\n  📚 ACADEMICS  → study tips | exam tips | how to improve cgpa\n  💻 CODING     → python roadmap | dsa roadmap | leetcode tips\n  🚀 PLACEMENT  → placement roadmap | technical interview tips\n  🎯 INTERNSHIP → internship roadmap | resume tips\n  🤖 AI CAREER  → what is ai | ai roadmap | best ai tools\n  ⚡ PRODUCTIVE → productivity tips | time management\n\n📋 Type **help** to see ALL commands.\n\n${rt()}`;
+}
+
+// ── CHAT UI FUNCTIONS ─────────────────────────────────────
+let chatStarted = false;
+
+function formatResponse(text) {
+  // Bold **text**
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  // Newlines
+  text = text.replace(/\n/g, '<br>');
+  return text;
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+}
+
+function showMessages() {
+  if (!chatStarted) {
+    document.getElementById('welcomeScreen').style.display = 'none';
+    document.getElementById('messagesWrapper').style.display = 'block';
+    chatStarted = true;
+  }
+}
+
+function appendMessage(text, sender) {
+  showMessages();
+  const wrapper = document.getElementById('messagesWrapper');
+  const row = document.createElement('div');
+  row.className = `message-row ${sender}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = `msg-avatar ${sender === 'bot' ? 'bot-av' : 'user-av'}`;
+  avatar.textContent = sender === 'bot' ? '🎓' : '👤';
+
+  const bubble = document.createElement('div');
+  bubble.className = `msg-bubble ${sender}`;
+
+  const msgContent = document.createElement('div');
+  msgContent.innerHTML = formatResponse(text);
+
+  const time = document.createElement('div');
+  time.className = 'msg-time';
+  time.textContent = getTime();
+
+  bubble.appendChild(msgContent);
+  bubble.appendChild(time);
+
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  wrapper.appendChild(row);
+
+  // Scroll to bottom
+  const chatArea = document.getElementById('chatArea');
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function showTyping() {
+  showMessages();
+  const wrapper = document.getElementById('messagesWrapper');
+  const row = document.createElement('div');
+  row.id = 'typingRow';
+  row.className = 'message-row bot';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar bot-av';
+  avatar.textContent = '🎓';
+
+  const indicator = document.createElement('div');
+  indicator.className = 'typing-indicator';
+  indicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+  row.appendChild(avatar);
+  row.appendChild(indicator);
+  wrapper.appendChild(row);
+
+  const chatArea = document.getElementById('chatArea');
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingRow');
+  if (el) el.remove();
+}
+
+function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  // Check exit
+  if (/^(bye|exit|quit|goodbye)$/i.test(text)) {
+    appendMessage(text, 'user');
+    setTimeout(() => {
+      appendMessage(`🎓 Thanks for using College Survival Assistant Pro!\n\n💪 Keep learning, keep growing. You've got this!\n\n${rq()}\n\nGoodbye! 👋`, 'bot');
+    }, 400);
+    return;
+  }
+
+  appendMessage(text, 'user');
+  showTyping();
+
+  // Simulate thinking delay
+  const delay = 600 + Math.random() * 600;
+  setTimeout(() => {
+    removeTyping();
+    const response = processInput(text);
+    appendMessage(response, 'bot');
+  }, delay);
+}
+
+function sendQuick(cmd) {
+  document.getElementById('userInput').value = cmd;
+  sendMessage();
+}
+
+function resetChat() {
+  chatStarted = false;
+  document.getElementById('welcomeScreen').style.display = 'block';
+  document.getElementById('messagesWrapper').style.display = 'none';
+  document.getElementById('messagesWrapper').innerHTML = '';
+  document.getElementById('userInput').value = '';
+
+  // Update active nav
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item')[0].classList.add('active');
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// Sidebar nav active state
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Focus input on load
+document.getElementById('userInput').focus();
+</script>
+</body>
+</html>
